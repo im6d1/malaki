@@ -1,0 +1,582 @@
+/* =========================================================
+   ملاكي · موقع هدية عيد ميلاد
+   ألوانها: رمادي، بنفسجي، أزرق، أخضر غامق، أحمر غامق
+   ========================================================= */
+
+:root {
+  --night: #0b0a1a;
+  --ink: #ece8f7;
+  --muted: #a9a4c4;
+  --violet: #8b6ff0;
+  --lilac: #c9b8ff;
+  --blue: #5b8def;
+  --grey: #8a8d99;
+  --forest: #1f4d33;
+  --wine: #6e1f2e;
+  --gold: #f3d9a4;
+  --glass: rgba(255, 255, 255, .06);
+  --glass-line: rgba(201, 184, 255, .18);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ar: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --script: "IBM Plex Sans Arabic", sans-serif;
+  --serif: "Amiri", serif;
+}
+
+html[lang="en"] {
+  --ar: "Cormorant Garamond", Georgia, serif;
+  --script: "Caveat", cursive;
+  --serif: "Cormorant Garamond", Georgia, serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--ar);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+button { font-family: inherit; cursor: pointer; color: inherit; }
+
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+
+/* طبقة لونية تتغير مع كل مرحلة */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 110%, rgba(110, 31, 46, .0), transparent 60%);
+  transition: background 1.6s var(--ease);
+}
+
+/* ---------- الأدوات العلوية ---------- */
+.hud {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  inset-inline: 14px;
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .8s;
+}
+
+.hud.show { opacity: 1; pointer-events: auto; }
+
+.hud-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-line);
+  background: rgba(20, 18, 40, .55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font: 600 13px "IBM Plex Sans Arabic", sans-serif;
+}
+
+.hud-btn.off { opacity: .45; }
+
+.cat-count {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--glass-line);
+  background: rgba(20, 18, 40, .55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font: 500 13px "IBM Plex Sans Arabic", sans-serif;
+  direction: ltr;
+}
+
+/* ---------- الرسالة المنبثقة ---------- */
+.toast {
+  position: fixed;
+  bottom: calc(64px + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 20px;
+  z-index: 30;
+  max-width: min(88vw, 420px);
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: rgba(30, 26, 58, .9);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.7;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .4s, translate .4s var(--ease);
+}
+
+.toast.show { opacity: 1; translate: -50% 0; }
+
+/* ---------- المراحل ---------- */
+#stages { position: fixed; inset: 0; z-index: 5; }
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 70px 18px 80px;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.stage.active { visibility: visible; opacity: 1; }
+.stage.scroll { align-items: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+.stage-inner { width: 100%; max-width: 760px; margin: 0 auto; }
+
+/* ظل ناعم ورا الكلام عشان يبان فوق النجوم */
+.stage, .intro { text-shadow: 0 2px 14px rgba(11, 10, 26, .95), 0 0 4px rgba(11, 10, 26, .8); }
+.letter, .letter *, .intro-name { text-shadow: none; }
+.center, .center-t { text-align: center; }
+.stage-inner.center { display: flex; flex-direction: column; align-items: center; }
+
+.kicker { margin: 0 0 6px; color: var(--lilac); font-size: 14px; letter-spacing: .04em; }
+.title { margin: 0 0 8px; font-family: var(--script); font-weight: 700; font-size: clamp(34px, 8vw, 58px); line-height: 1.25; }
+.sub { margin: 0 0 18px; color: var(--muted); font-size: 16px; line-height: 1.8; }
+
+.next {
+  margin-top: 26px;
+  padding: 12px 28px;
+  border-radius: 99px;
+  border: 1px solid var(--glass-line);
+  background: linear-gradient(90deg, rgba(91, 141, 239, .25), rgba(139, 111, 240, .35), rgba(110, 31, 46, .3));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 16px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity .6s, transform .6s var(--ease), box-shadow .3s;
+}
+
+.next.ready { opacity: 1; pointer-events: auto; transform: none; }
+.next:hover { box-shadow: 0 0 24px rgba(139, 111, 240, .45); }
+
+/* ---------- 0 · البداية ---------- */
+.intro { text-align: center; }
+.whisper { color: var(--muted); font-size: 16px; margin: 0 0 6px; }
+
+.intro-name {
+  margin: 0;
+  font-family: "IBM Plex Sans Arabic", sans-serif;
+  font-weight: 700;
+  font-size: clamp(72px, 20vw, 150px);
+  line-height: 1.1;
+  background: linear-gradient(100deg, #c9b8ff, #8b6ff0 35%, #5b8def 65%, #c9b8ff);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+  filter: drop-shadow(0 0 30px rgba(139, 111, 240, .45));
+}
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.hint { color: var(--muted); font-size: 15px; margin: 10px 0 26px; }
+
+.start-star {
+  width: 84px;
+  height: 84px;
+  border: 0;
+  background: none;
+  padding: 0;
+  animation: pulse 2.2s ease-in-out infinite;
+}
+
+.start-star svg { width: 100%; height: 100%; fill: var(--gold); filter: drop-shadow(0 0 18px rgba(243, 217, 164, .8)); }
+@keyframes pulse { 50% { transform: scale(1.12) rotate(8deg); } }
+
+/* ---------- 1 · الهدية ---------- */
+.gift { position: relative; width: 170px; height: 170px; margin: 30px auto 10px; cursor: pointer; }
+.gift.idle { animation: wiggle 2.4s ease-in-out infinite; }
+@keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-6deg); } 80% { transform: rotate(5deg); } 85% { transform: rotate(-3deg); } }
+
+.gift-body {
+  position: absolute;
+  inset: 52px 12px 0;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #4a1826 0 44%, #c9b8ff 44% 56%, #4a1826 56%);
+  box-shadow: inset 0 -16px 30px rgba(0, 0, 0, .35);
+}
+
+.gift-lid {
+  position: absolute;
+  inset: 30px 0 auto;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #6e1f2e 0 44%, #d7caff 44% 56%, #6e1f2e 56%);
+  z-index: 2;
+  box-shadow: 0 8px 14px rgba(0, 0, 0, .3);
+}
+
+.bow { position: absolute; top: -26px; width: 42px; height: 30px; border: 7px solid #c9b8ff; border-radius: 50% 50% 10% 50%; }
+.bow.l { left: 40px; transform: rotate(-20deg); }
+.bow.r { right: 40px; transform: rotate(20deg) scaleX(-1); }
+
+.gift-glow {
+  position: absolute;
+  inset: 30px 20px 60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 184, 255, .95), rgba(139, 111, 240, .4) 40%, transparent 70%);
+  opacity: 0;
+  z-index: 1;
+}
+
+.gift-msg { opacity: 0; transform: translateY(16px); }
+.big-script { font-family: var(--script); font-size: clamp(36px, 9vw, 60px); margin: 10px 0 6px; color: #fff; text-shadow: 0 0 24px rgba(139, 111, 240, .7); }
+
+/* ---------- 2 · النجوم ---------- */
+.constellation { position: relative; width: min(330px, 86vw); }
+.constellation svg { width: 100%; height: auto; overflow: visible; }
+
+.c-star { fill: #fff; cursor: pointer; transition: r .3s; }
+.c-star.next-one { animation: starPing 1.2s ease-in-out infinite; fill: var(--gold); }
+.c-star.done { fill: var(--lilac); }
+.c-hit { fill: transparent; cursor: pointer; }
+@keyframes starPing { 50% { opacity: .35; } }
+
+.c-line { stroke: var(--lilac); stroke-width: 1.6; stroke-linecap: round; filter: drop-shadow(0 0 4px #8b6ff0); }
+
+.const-name {
+  position: absolute;
+  inset: 34% 0 auto;
+  font-family: "IBM Plex Sans Arabic", sans-serif;
+  font-size: clamp(44px, 12vw, 64px);
+  color: #fff;
+  text-shadow: 0 0 20px #8b6ff0, 0 0 40px #5b8def;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wish { min-height: 28px; color: var(--gold); font-family: var(--script); font-size: 24px; margin: 8px 0 0; }
+
+.shooting {
+  position: absolute;
+  top: 14%;
+  left: -20%;
+  width: 120px;
+  height: 22px;
+  border: 0;
+  padding: 0;
+  background: none;
+  opacity: 0;
+  z-index: 6;
+}
+
+.shooting::before {
+  content: "";
+  position: absolute;
+  inset: 9px 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, transparent, rgba(201, 184, 255, .6), #fff);
+  box-shadow: 0 0 12px #fff;
+}
+
+/* ---------- 3 · الأشياء اللي تحبها ---------- */
+.loves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+  perspective: 900px;
+}
+
+.love {
+  position: relative;
+  height: 150px;
+  border: 0;
+  padding: 0;
+  background: none;
+  transform-style: preserve-3d;
+  transition: transform .8s var(--ease);
+}
+
+.love.flipped { transform: rotateY(180deg); }
+
+.love-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  border: 1px solid var(--glass-line);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+/* بدون blur هنا: يكسر قلبة الكرت ثلاثية الأبعاد */
+.love-front { background: rgba(28, 24, 54, .88); }
+.love-front .emo { font-size: 38px; }
+.love-front .name { font-size: 16px; font-weight: 500; }
+
+.love-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(150deg, var(--tone, #3a2c6e), #15122b);
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.palette { margin: 26px auto 0; text-align: center; }
+.palette span { display: inline-block; width: 34px; height: 34px; margin: 0 4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgba(255, 255, 255, .12); animation: float 4s ease-in-out infinite; }
+.palette span:nth-child(2) { animation-delay: -1s; }
+.palette span:nth-child(3) { animation-delay: -2s; }
+.palette span:nth-child(4) { animation-delay: -3s; }
+.palette p { color: var(--muted); margin: 10px 0 0; }
+@keyframes float { 50% { transform: translateY(-6px); } }
+.stage[data-stage="3"] .next { display: block; margin-inline: auto; }
+
+/* ---------- 4 · الشطرنج ---------- */
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: min(340px, 86vw);
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 6px rgba(139, 111, 240, .25), 0 20px 50px rgba(0, 0, 0, .5);
+}
+
+.sq { position: relative; display: flex; align-items: center; justify-content: center; font-size: min(8vw, 34px); line-height: 1; user-select: none; }
+.sq.light { background: #dcd8e8; }
+.sq.dark { background: #8a7cc4; }
+.sq.sel { box-shadow: inset 0 0 0 4px var(--gold); }
+.sq.target::after { content: ""; width: 26%; height: 26%; border-radius: 50%; background: rgba(243, 217, 164, .85); }
+.sq.wrong { animation: shake .4s; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.pc-w { color: #fff; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
+.pc-b { color: #120d24; text-shadow: 0 0 2px rgba(255, 255, 255, .5); }
+.chess-msg { min-height: 54px; margin: 16px 0 0; font-family: var(--script); font-size: 24px; color: var(--gold); max-width: 420px; }
+
+/* ---------- 5 · الحديقة ---------- */
+.garden { position: relative; width: min(260px, 70vw); }
+.garden svg { width: 100%; height: auto; overflow: visible; }
+.soil { fill: #2a2433; }
+.seed { fill: #8a6a3c; cursor: pointer; }
+.stem { fill: none; stroke: #2f6b47; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 130; stroke-dashoffset: 130; }
+.leaf { fill: #2f6b47; }
+#bloom { transform-box: fill-box; }
+.petal { transform-box: view-box; }
+.petal.p1 { fill: #7b5bc9; }
+.petal.p2 { fill: #6e1f2e; }
+.core { fill: var(--gold); }
+.bloom-hidden { opacity: 0; }
+
+.can {
+  position: absolute;
+  top: 6%;
+  inset-inline-end: -8%;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-line);
+  background: rgba(31, 77, 51, .45);
+  font-size: 26px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .5s, transform .2s;
+}
+
+.can.show { opacity: 1; pointer-events: auto; }
+.can:active { transform: rotate(-20deg) scale(.95); }
+.drop { position: absolute; width: 7px; height: 11px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #8fc3ff; pointer-events: none; }
+.garden-msg { opacity: 0; font-family: var(--script); font-size: 26px; color: var(--lilac); margin: 10px 0 0; }
+
+/* ---------- 6 · الكيكة ---------- */
+.cake { position: relative; width: 230px; height: 220px; margin: 16px auto 0; }
+.tier { position: absolute; left: 50%; translate: -50% 0; border-radius: 14px 14px 8px 8px; }
+.tier.top { bottom: 92px; width: 150px; height: 60px; background: linear-gradient(#cfc3f5, #9d86e0); }
+.tier.bottom { bottom: 18px; width: 210px; height: 80px; background: linear-gradient(#4f2a6e, #2c1a45); overflow: hidden; }
+.drip { position: absolute; inset: 0 0 auto; height: 18px; background: radial-gradient(circle at 10px 0, #cfc3f5 10px, transparent 11px) 0 0 / 26px 18px repeat-x; }
+.plate { position: absolute; bottom: 6px; left: 50%; translate: -50% 0; width: 240px; height: 14px; border-radius: 50%; background: #8a8d99; opacity: .6; }
+.candles { position: absolute; bottom: 150px; left: 50%; translate: -50% 0; display: flex; gap: 16px; }
+
+.candle { position: relative; width: 10px; height: 46px; border-radius: 3px; background: repeating-linear-gradient(-45deg, #fff 0 6px, #5b8def 6px 12px); cursor: pointer; border: 0; padding: 0; }
+.flame {
+  position: absolute;
+  bottom: 48px;
+  left: 50%;
+  width: 14px;
+  height: 24px;
+  margin-left: -7px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 70%, #fff 0 18%, #ffd27a 30%, #ff8a3d 60%, transparent 72%);
+  filter: drop-shadow(0 0 10px #ffb347);
+  animation: flicker .18s ease-in-out infinite alternate;
+  transform-origin: bottom center;
+}
+
+@keyframes flicker { to { transform: scaleY(1.12) skewX(3deg); } }
+.candle.out .flame { opacity: 0; transition: opacity .3s; }
+.smoke { position: absolute; bottom: 52px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: rgba(200, 200, 220, .5); pointer-events: none; }
+
+.mic-btn {
+  margin-top: 18px;
+  padding: 10px 20px;
+  border-radius: 99px;
+  border: 1px solid var(--glass-line);
+  background: rgba(28, 24, 54, .6);
+  font-size: 15px;
+}
+
+.cake-msg { opacity: 0; max-width: 420px; font-family: var(--script); font-size: 24px; color: var(--gold); margin: 14px 0 0; }
+
+/* ---------- 7 · الرسالة ---------- */
+.letter {
+  position: relative;
+  margin: 10px auto 0;
+  padding: clamp(34px, 7vw, 60px) clamp(22px, 6vw, 56px);
+  border-radius: 6px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, .55), transparent 60%),
+    linear-gradient(#f1ebdf, #e6dcc9);
+  color: #2b2236;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .3) inset;
+  font-family: "Amiri", serif;
+  font-size: clamp(18px, 4.4vw, 21px);
+  line-height: 2.05;
+}
+
+.letter::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(110, 31, 46, .18);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.seal {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  translate: -50% 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #9a3247, #5a1422);
+  color: #f3d9a4;
+  font-family: "IBM Plex Sans Arabic", sans-serif;
+  font-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
+}
+
+.letter p { margin: 0 0 1.1em; }
+.letter .salute { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 1.6em; color: #5a1422; }
+.letter .prayer { font-style: italic; color: #3c2a5a; }
+.letter .closing { color: #3c2a5a; }
+.letter .sign { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 1.2em; line-height: 1.8; color: #5a1422; margin-top: 1.4em; }
+.letter .sign span { font-size: .7em; color: #3c2a5a; }
+
+.letter-en { display: none; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.05em; line-height: 1.75; }
+.letter-en .salute, .letter-en .sign { font-family: "Caveat", cursive; }
+html[lang="en"] .letter-ar { display: none; }
+html[lang="en"] .letter-en { display: block; }
+
+.stage[data-stage="7"] .next { display: block; margin: 26px auto 40px; font-size: 22px; width: 64px; height: 64px; padding: 0; }
+
+/* ---------- 8 · النهاية ---------- */
+.finale { pointer-events: none; }
+.finale-title {
+  margin: 34vh 0 6px;
+  font-family: "IBM Plex Sans Arabic", sans-serif;
+  font-size: clamp(42px, 11vw, 84px);
+  color: #fff;
+  text-shadow: 0 0 30px #8b6ff0, 0 0 60px #6e1f2e;
+}
+
+html[lang="en"] .finale-title { font-family: "Caveat", cursive; }
+
+.replay {
+  pointer-events: auto;
+  margin-top: 16px;
+  padding: 10px 22px;
+  border-radius: 99px;
+  border: 1px solid var(--glass-line);
+  background: rgba(28, 24, 54, .6);
+  opacity: 0;
+}
+
+/* ---------- القطط المستخبية ---------- */
+.hidden-cat {
+  position: absolute;
+  width: 34px;
+  height: 30px;
+  z-index: 7;
+  cursor: pointer;
+  opacity: .5;
+  transition: opacity .3s, transform .3s;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M6 2 13 10a15 15 0 0 1 14 0l7-8 1 13a14 14 0 1 1-30 0Z' fill='%23c9b8ff'/%3E%3Ccircle cx='14' cy='19' r='2' fill='%230b0a1a'/%3E%3Ccircle cx='26' cy='19' r='2' fill='%230b0a1a'/%3E%3Cpath d='M18 24h4l-2 2z' fill='%236e1f2e'/%3E%3C/svg%3E");
+  animation: peek 5s ease-in-out infinite;
+}
+
+.hidden-cat:hover { opacity: .9; transform: scale(1.15); }
+.hidden-cat.found { pointer-events: none; }
+@keyframes peek { 0%, 80%, 100% { transform: translateY(0); } 88% { transform: translateY(-6px) rotate(-8deg); } }
+
+.mini-cat {
+  width: 18px;
+  height: 16px;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M6 2 13 10a15 15 0 0 1 14 0l7-8 1 13a14 14 0 1 1-30 0Z' fill='%23c9b8ff'/%3E%3C/svg%3E");
+}
+
+/* ---------- نقاط التقدم ---------- */
+.dots {
+  position: fixed;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 20;
+  display: flex;
+  gap: 7px;
+  opacity: 0;
+  transition: opacity .8s;
+  direction: ltr;
+}
+
+.dots.show { opacity: 1; }
+.dots span { width: 7px; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, .2); transition: width .5s var(--ease), background .5s; }
+.dots span.on { width: 22px; background: var(--lilac); }
+.dots span.seen { background: rgba(201, 184, 255, .5); }
+
+/* 8 كروت: 4 في كل صف على الشاشات الكبيرة */
+@media (min-width: 640px) {
+  .loves { grid-template-columns: repeat(4, 1fr); max-width: 760px; margin-inline: auto; }
+}
+
+@media (max-width: 480px) {
+  .loves { grid-template-columns: repeat(2, 1fr); }
+  .love { height: 160px; }
+  .love-back { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}

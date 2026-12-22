@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ملاكي 💜</title>
+  <meta name="claude:search" content="An interactive birthday gift page in Arabic and English. A 3D starry galaxy, a gift box to open, a constellation to connect, a chess puzzle, a flower to grow and candles to blow out lead to a handwritten-style love letter. Soft purple, blue, grey, dark green and dark red night theme with background music.">
+
+  <meta name="theme-color" content="#0b0a1a">
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- خلفية السماء ثلاثية الأبعاد -->
+  <canvas id="sky"></canvas>
+  <div class="veil" id="veil"></div>
+
+  <!-- أدوات أعلى الشاشة -->
+  <div class="hud" id="hud">
+    <button class="hud-btn" id="langBtn" aria-label="English">EN</button>
+    <button class="hud-btn" id="muteBtn" aria-label="الصوت">♫</button>
+    <div class="cat-count" id="catCount" title="القطط المستخبية"><span class="mini-cat"></span><b id="catNum">0</b>/5</div>
+  </div>
+
+  <!-- رسالة صغيرة تطلع وتختفي -->
+  <div class="toast" id="toast"></div>
+
+  <main id="stages">
+
+    <!-- ============ 0 · البداية ============ -->
+    <section class="stage active" data-stage="0">
+      <div class="intro">
+        <p class="whisper" data-en="Something small, made with a whole heart…">شي صغير، معمول بقلب كامل…</p>
+        <h1 class="intro-name">ملاكي</h1>
+        <p class="hint" data-en="Put your headphones on, and tap the star 🎧">البسي السماعات، واضغطي على النجمة 🎧</p>
+        <button class="start-star" id="startBtn" aria-label="ابدئي">
+          <svg viewBox="0 0 100 100"><path d="M50 4 61 38 97 38 68 59 79 94 50 73 21 94 32 59 3 38 39 38Z"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ 1 · الهدية ============ -->
+    <section class="stage" data-stage="1">
+      <div class="stage-inner center">
+        <p class="kicker" data-en="Before anything else">قبل أي شي</p>
+        <h2 class="title" data-en="Open your gift">افتحي هديتك</h2>
+        <div class="gift" id="gift" role="button" tabindex="0" aria-label="افتحي الهدية">
+          <div class="gift-lid"><span class="bow l"></span><span class="bow r"></span></div>
+          <div class="gift-body"></div>
+          <div class="gift-glow"></div>
+        </div>
+        <div class="gift-msg" id="giftMsg">
+          <p class="big-script" data-en="Happy birthday, my angel">كل عام وأنتي ملاكي</p>
+          <p class="sub" data-en="Today isn't just your birthday… it's the day the world got its exception.">اليوم مو بس عيد ميلادك… اليوم اللي صار فيه للدنيا استثناء.</p>
+        </div>
+        <button class="next" data-next data-en="Come with me ✦">تعالي معي ✦</button>
+      </div>
+      <span class="hidden-cat" style="top:18%;inset-inline-start:8%"></span>
+    </section>
+
+    <!-- ============ 2 · السماء ============ -->
+    <section class="stage" data-stage="2">
+      <div class="stage-inner center">
+        <p class="kicker" data-en="You love looking at the stars">تحبي تطالعي النجوم</p>
+        <h2 class="title" data-en="So I wrote you in them">فكتبتك فيها</h2>
+        <p class="sub" data-en="Connect the glowing stars, one by one">وصلي النجوم اللي تلمع، وحدة وحدة</p>
+        <div class="constellation" id="constellation">
+          <svg viewBox="0 0 300 260" id="constSvg"><g id="constLines"></g><g id="constStars"></g></svg>
+          <div class="const-name" id="constName">ملاكي</div>
+        </div>
+        <p class="wish" id="wish"></p>
+        <button class="next" data-next data-en="Next ✦">كملي ✦</button>
+      </div>
+      <button class="shooting" id="shooting" aria-label="شهاب"></button>
+      <span class="hidden-cat" style="bottom:14%;inset-inline-end:7%"></span>
+    </section>
+
+    <!-- ============ 3 · عالم ملاكي ============ -->
+    <section class="stage scroll" data-stage="3">
+      <div class="stage-inner">
+        <p class="kicker center-t" data-en="Your little universe">عالمك الصغير</p>
+        <h2 class="title center-t" data-en="Everything you love">كل شي تحبيه</h2>
+        <p class="sub center-t" data-en="Tap a card… each one hides a word from me">اضغطي على أي كرت… كل واحد مخبّي كلمة مني</p>
+        <div class="loves" id="loves"></div>
+        <div class="palette">
+          <span style="--c:#8a8d99" title="رمادي"></span><span style="--c:#7b5bc9" title="بنفسجي"></span><span style="--c:#3f6fd1" title="أزرق"></span><span style="--c:#1f4d33" title="أخضر غامق"></span><span style="--c:#6e1f2e" title="أحمر غامق"></span>
+          <p data-en="Your colours… every shade of them">ألوانك… بكل درجاتها</p>
+        </div>
+        <button class="next" data-next data-en="Your move ✦">دورك تلعبي ✦</button>
+      </div>
+      <span class="hidden-cat" style="top:9%;inset-inline-end:6%"></span>
+    </section>
+
+    <!-- ============ 4 · الشطرنج ============ -->
+    <section class="stage" data-stage="4">
+      <div class="stage-inner center">
+        <p class="kicker" data-en="You love chess">تحبي الشطرنج</p>
+        <h2 class="title" data-en="Checkmate in one move">كش ملك في نقلة وحدة</h2>
+        <p class="sub" data-en="You're white. Find the winning move.">أنتي الأبيض. لقي النقلة اللي تفوز.</p>
+        <div class="board" id="board" dir="ltr"></div>
+        <p class="chess-msg" id="chessMsg"></p>
+        <button class="next" data-next data-en="Next ✦">كملي ✦</button>
+      </div>
+    </section>
+
+    <!-- ============ 5 · الحديقة ============ -->
+    <section class="stage" data-stage="5">
+      <div class="stage-inner center">
+        <p class="kicker" data-en="You love plants">تحبي الزرع</p>
+        <h2 class="title" data-en="Grow something with me">ازرعي معي شي</h2>
+        <p class="sub" id="gardenStep" data-en="Tap the seed to plant it">اضغطي على البذرة عشان تزرعيها</p>
+        <div class="garden" id="garden">
+          <svg viewBox="0 0 240 260" id="flowerSvg">
+            <ellipse cx="120" cy="238" rx="80" ry="12" class="soil"/>
+            <path id="stem" d="M120 236 C118 200 126 170 120 120" class="stem"/>
+            <path id="leaf1" d="M120 190 C100 176 92 182 88 170 C104 166 114 172 120 186Z" class="leaf"/>
+            <path id="leaf2" d="M121 168 C140 154 150 160 154 148 C138 144 128 150 121 164Z" class="leaf"/>
+            <g id="bloom" transform="translate(120 112)">
+              <ellipse rx="14" ry="30" class="petal p1" transform="rotate(0)  translate(0 -22)"/>
+              <ellipse rx="14" ry="30" class="petal p2" transform="rotate(60)  translate(0 -22)"/>
+              <ellipse rx="14" ry="30" class="petal p1" transform="rotate(120) translate(0 -22)"/>
+              <ellipse rx="14" ry="30" class="petal p2" transform="rotate(180) translate(0 -22)"/>
+              <ellipse rx="14" ry="30" class="petal p1" transform="rotate(240) translate(0 -22)"/>
+              <ellipse rx="14" ry="30" class="petal p2" transform="rotate(300) translate(0 -22)"/>
+              <circle r="11" class="core"/>
+            </g>
+            <circle id="seed" cx="120" cy="226" r="9" class="seed"/>
+          </svg>
+          <button class="can" id="can" aria-label="اسقي">💧</button>
+        </div>
+        <p class="garden-msg" id="gardenMsg" data-en="You water your plants… and you're the one who watered my heart.">تسقي زرعك… وأنتي اللي سقيتي قلبي.</p>
+        <button class="next" data-next data-en="Next ✦">كملي ✦</button>
+      </div>
+      <span class="hidden-cat" style="bottom:20%;inset-inline-start:10%"></span>
+    </section>
+
+    <!-- ============ 6 · الكيكة ============ -->
+    <section class="stage" data-stage="6">
+      <div class="stage-inner center">
+        <p class="kicker" data-en="Make a wish">تمني أمنية</p>
+        <h2 class="title" data-en="Blow out your candles">طفي الشموع</h2>
+        <p class="sub" data-en="Blow into the mic… or tap each flame">انفخي في المايك… أو اضغطي على كل شمعة</p>
+        <div class="cake" id="cake">
+          <div class="candles" id="candles"></div>
+          <div class="tier top"></div>
+          <div class="tier bottom"><span class="drip"></span></div>
+          <div class="plate"></div>
+        </div>
+        <button class="mic-btn" id="micBtn" data-en="🎤 Blow with the mic">🎤 انفخي بالمايك</button>
+        <p class="cake-msg" id="cakeMsg" data-en="Whatever you wished for… may it all come true. And may I be part of it.">إيش ما تمنيتي… يا رب يتحقق كله. ويا رب أكون جزء منه.</p>
+        <button class="next" data-next data-en="One last thing ✦">آخر شي ✦</button>
+      </div>
+      <span class="hidden-cat" style="top:16%;inset-inline-start:12%"></span>
+    </section>
+
+    <!-- ============ 7 · الرسالة ============ -->
+    <section class="stage scroll" data-stage="7">
+      <div class="stage-inner">
+        <article class="letter" id="letter">
+          <div class="seal">م</div>
+
+          <div class="letter-ar" lang="ar" dir="rtl">
+            <p class="salute">ملاكي…</p>
+            <p>اليوم عيد ميلادك، ووالله يا عيوني ما عرفت كيف أبدأ هالكلام. أنا الشخص اللي طول عمره ما كان يهتم لأعياد الميلاد، ولا كان يفرق معه يوم عن يوم، لقيت نفسي أعد الأيام لهاليوم وأنتظره بشوق كأنه عيدي أنا. لأنه مو يوم عادي… هذا اليوم اللي جت فيه للدنيا الإنسانة اللي صارت دنيتي كلها.</p>
+            <p>تدرين؟ لو أحد قال لي قبل كم سنة إن في شخص بيدخل حياتي ويقلبها بهالشكل، كنت ضحكت. أنا اللي ما كنت أؤمن بالحب ولا بالعلاقات، وكنت أقول لنفسي كل مرة: بلاش تتعلق، بلاش تدخّل قلبك في شي ما تعرف نهايته. لكن قلبي يا ملاكي كان قد اختارك من أول كلمة، وأنا كنت آخر من يعترف. كأن في داخلي مكان ظل فاضي طول هالسنين يستناك أنتي بالذات، ولما جيتي… فهمت أخيرًا ليش ما قدر أحد يملاه غيرك.</p>
+            <p>سمّيتك ملاكي، ومو اسم دلع أقوله وخلاص، ولا كلمة حلوة أكررها عشان أفرحك. سمّيتك ملاكي لأنك فعلًا مو بشر عادي في عيوني. جيتي بطريقة ما توقعتها، ولمستي مكان في قلبي ما كنت أعرف إنه موجود، وصرتي مع الوقت الشخص اللي مجرد وجوده يغير يومي كله. أنتي الاستثناء… الاستثناء الوحيد اللي كل ما حاولت أتعامل معه كأنه شي عادي، اكتشفت إنه أبعد ما يكون عن العادي.</p>
+            <p>تتذكرين كيف بدأنا؟ كنا نتكلم وبس، وبعدها صرت أنتظر كلامك، وبعدها صرت ألاحظ غيابك، وأحفظ الأشياء اللي تحبيها واللي تزعلك، وأتذكر كلامك حتى بعد ما ينتهي الحديث. صرت أحب أسمع منك كل شي، حتى التفاصيل اللي تشوفيها عادية، لأنها منك أنتي. أحب فويساتك، وضحكتك اللي تغير مزاجي كله، وعفويتك، وطريقتك في الكلام، واللحظات اللي تكوني فيها على طبيعتك بلا أي تكلف.</p>
+            <p>وما أنسى أبدًا يوم الحادث. وسط كل اللي صار، كنتي أنتي اللي لاحظتي غيابي، وأنتي اللي سألتي واهتميتي. يمكن بالنسبة لك كان شي طبيعي، لكن بالنسبة لي كان أكبر من سؤال… كان أول مرة أحس إن فيه أحد في هالدنيا ما يمر غيابي عليه مرور عادي. ومن يومها حسيت من أعماق قلبي إنك الشخص اللي ربي كان مخبيه لي بعد كل هالسنين.</p>
+            <p>وأتذكر يوم فتحتي لي قلبك، وحكيتي لي عن أهلك وعن الأشياء اللي في داخلك. ما تدرين قد إيش هاللحظة عنت لي. حسيت إنك أعطيتيني مفتاح عالم ما تعطينه لأي أحد، ومن وقتها وأنا أبغى أصون هالثقة بعمري. أبغى أكون أمانك، الشخص اللي تلجئي له بلا خوف، واللي يفهمك حتى لما ما تعرفي ترتبي كلامك. أبغى أعوضك عن كل مرة حسيتي فيها إنك لحالك، وعن كل كلمة كتمتيها وكان نفسك تقوليها.</p>
+            <p>وبعدين صرتي تقولين لي «حمودي»… يا الله يا ملاكي. اسم سمعته طول عمري، وفجأة صار له معنى ثاني لما يطلع منك أنتي. وهنا فهمت إن الحب يغير معنى الأشياء بدون ما يغير شكلها: الاسم هو الاسم، والكلام هو الكلام، بس لما يجي منك يصير شي ثاني تمامًا.</p>
+            <p>صرتي مرتبطة عندي بكل شي: بالابتسامة اللي تجيني وأنا أقرأ رسالتك، وبالشعور اللي يرافقني لما أسمع صوتك، وبذاك الإحساس الغريب اللي يخليني حتى وأنا مشغول أطالع جوالي وأتمنى ألقى منك كلمة. وصلتي لمرحلة صرتي فيها كل تفكيري… بعيدة عن عيوني، بس قريبة مني بطريقة ما تفسرها مسافة ولا مكان.</p>
+            <p>يمكن العالم يشوفك إنسانة عادية، ويمكن تمري في يوم أحدهم بدون ما يلتفت، بس هم ما يعرفونك مثل ما أعرفك أنا. ما يعرفون كيف ضحكتك تقدر تقلب يومي، وكيف كلمة منك تظل في بالي ساعات، وكيف أبسط تفاصيلك لها مكان في قلبي أكبر من حجمها بألف مرة.</p>
+            <p>ولو أقدر أعطيك عيوني للحظة وحدة، مو عشان تشوفي شكلك، بل عشان تشوفي نفسك بالمكانة اللي لك في قلبي… كان فهمتي ليش كل هالكلام، وليش كل هالمشاعر، وليش ما أقدر أبدًا أتعامل مع وجودك كأنه شي عادي.</p>
+            <p>وأبغاك تعرفي شي: ما حبيتك لأنك كاملة، ولا لأنك لازم تكوني دايمًا بخير وتضحكي. أحبك وأنتي تضحكي، وأحبك وأنتي ساكتة، وأحبك وأنتي عفوية، وأحبك وأنتي تعبانة وما عندك طاقة لأي شي. أحب تفاصيلك اللي تعرفيها عن نفسك، والتفاصيل اللي عمرك ما انتبهتي لها. أحبك لأنك أنتي… وبس، وهذا يكفي ويزيد.</p>
+            <p>حكايتنا ما كانت مثالية: ضحكنا وزعلنا وتناقشنا، ومرت علينا لحظات كان الكلام فيها صعب. بس أحلى شي فينا إننا كل مرة كنا نرجع لبعض، لأن اللي بيننا يستاهل. وما أوعدك إني بكون كامل، أنا إنسان وممكن أقصّر، لكن أوعدك إن حبي لك ما يكون كلام في مناسبة وتخلص. يكون اهتمام تحسيه، وأمان ترجعي له، وحضن ما تحتاجي تشرحي له نفسك ألف مرة. أبغى أكون لك الطمأنينة بدل التعب، والراحة بدل الخوف، والحنان بدل القسوة.</p>
+            <p>أتخيل يا ملاكي كيف بنكون بعد سنين، وكيف بنحكي لأطفالنا عن أول أيامنا، وعن أول مرة قلتي لي حمودي، وعن السهرات اللي حرمنا فيها نفسنا من النوم بس عشان نكمل كلامنا. وأتخيل كيف بنضحك على الأشياء اللي كنا نبالغ فيها، ونطالع ورا ونقول: يا الله، شوفوا كيف بدأنا، وشوفوا كم كبر هالحب معنا.</p>
+            <p>وإذا رجع بي الزمن لأول يوم كلمتك فيه، وأنا أعرف كل اللي أعرفه عنك اليوم… والله بختار أتعرف عليك من جديد. وبختارك كل مرة، من بين كل الناس، وفي كل حياة.</p>
+            <p>ومهما كتبت، أحس إن في داخلي كلام أكثر ما قدرت أقوله، ومشاعر أكبر من أن تتسع لها رسالة. لأنك ببساطة مو مثل الكل… أنتي اللي اختارها قلبي من بين الجميع.</p>
+            <p>شكرًا لأنك جيتي للدنيا، وشكرًا لأنك دخلتي حياتي، وشكرًا لأنك سمحتي لي أعرفك وأحبك.</p>
+            <p class="prayer">يا رب يا ملاكي يجمعنا على خير، ويكتب لنا من الأيام أجملها، ومن الفرح نصيب كبير، ومن الطمأنينة ما يريح قلوبنا. ويا رب يعيننا نحافظ على هالحب ونكبّره، وتظل بيننا المودة والرحمة والصدق مهما تغيرت الأيام، ويا رب تكمل قصتنا بالحلال.</p>
+            <p class="closing">كل عام وأنتي أجمل ما عرفت، وأحن ما شعرت، وأقرب من سكن قلبي، وأغلى من مرت به أيامي.<br>كل عام وأنتي ملاكي، وحبيبتي، واستثنائيتي الوحيدة.<br>كل عام وأنا أحبك أكثر، وأعرفك أكثر، وأحمد ربي إني عرفتك… والحمدلله إن قلبي اللي ما كان يؤمن بكل هذا، لقى فيك استثناءه الجميل.</p>
+            <p class="sign">أحبك يا ملاكي، أحبك يا عيوني،<br>أحبك حب أكبر من قدرتي على وصفه، وأعمق من أن تختصره رسالة 💜<br><span>— حمودي</span></p>
+          </div>
+
+          <div class="letter-en" lang="en" dir="ltr">
+            <p class="salute">My angel…</p>
+            <p>Today is your birthday, and I swear, my love, I didn't know how to begin. I'm the one who never cared about birthdays, who never felt one day was different from another, and yet I found myself counting the days to this one, waiting for it as if it were my own. Because it isn't an ordinary day… it's the day the world was given the person who became my whole world.</p>
+            <p>You know what? If someone had told me a few years ago that a person would walk into my life and turn it upside down like this, I would have laughed. I didn't believe in love or relationships, and I kept telling myself: don't get attached, don't hand your heart to something you can't see the end of. But my heart, my angel, had already chosen you from the very first word, and I was the last to admit it. It was as if there had been an empty place inside me all these years, waiting for you and only you, and when you came… I finally understood why no one else could ever fill it.</p>
+            <p>I call you my angel, and it isn't just a pet name or a sweet word I repeat to make you smile. I call you my angel because in my eyes you truly aren't ordinary. You came in a way I never expected, you touched a place in my heart I didn't even know existed, and over time you became the person whose mere presence changes my entire day. You are the exception… the only exception that, every time I tried to treat it as something normal, turned out to be the furthest thing from normal.</p>
+            <p>Do you remember how we began? We just talked, then I started waiting for your words, then I started noticing when you were gone, memorising what you love and what upsets you, remembering what you said long after the conversation ended. I wanted to hear everything from you, even the details you thought were nothing, because they were yours. I love your voice notes, your laugh that changes my whole mood, your spontaneity, the way you talk, and the moments you're simply yourself, with nothing to prove.</p>
+            <p>And I will never forget the day of my accident. In the middle of everything, you were the one who noticed I was gone, the one who asked and cared. Maybe to you it was natural, but to me it was so much more than a question… it was the first time I felt there was someone in this world who didn't let my absence pass unnoticed. From that day I felt, from the depths of my heart, that you were the person God had been keeping for me after all these years.</p>
+            <p>And I remember the day you opened your heart to me, and told me about your family and the things you carry inside. You'll never know how much that moment meant to me. It felt like you handed me the key to a world you don't give to just anyone, and ever since, I've wanted to guard that trust with my life. I want to be your safe place, the one you run to without fear, the one who understands you even when you can't find the words. I want to make up for every time you felt alone, and for every word you held back when you wished you could say it.</p>
+            <p>Then you started calling me "Hamoudi"… my God, my angel. A name I'd heard all my life suddenly meant something else when it came from you. That's when I understood that love changes the meaning of things without changing their shape: the name is the same, the words are the same, but when they come from you, they become something else entirely.</p>
+            <p>You're tied to everything for me now: the smile I get reading your messages, the feeling that stays with me when I hear your voice, that strange urge that makes me check my phone even when I'm busy, hoping for a word from you. You've reached the point where you are all my thoughts… far from my eyes, yet close to me in a way no distance or place could ever explain.</p>
+            <p>Maybe the world sees you as an ordinary girl, maybe you pass through someone's day without them turning their head. But they don't know you the way I do. They don't know how your laugh can turn my day around, how one word from you stays in my mind for hours, how your smallest details hold a place in my heart a thousand times bigger than their size.</p>
+            <p>If I could give you my eyes for a single moment, not so you'd see how you look, but so you'd see the place you hold in my heart… you'd understand why all these words, why all these feelings, and why I can never, ever treat your presence as something ordinary.</p>
+            <p>And I want you to know something: I didn't fall for you because you're perfect, or because you always have to be okay and smiling. I love you when you laugh, I love you when you're quiet, I love you when you're spontaneous, and I love you when you're tired and have nothing left. I love the details you know about yourself, and the ones you've never noticed. I love you because you're you… that's all, and that is more than enough.</p>
+            <p>Our story wasn't perfect: we laughed, we fought, we argued, and there were moments when words were hard. But the most beautiful thing about us is that every time, we came back to each other, because what we have is worth it. I won't promise you I'll be perfect; I'm human and I may fall short. But I promise my love won't be words for an occasion that fade away. It will be care you can feel, safety you can come back to, and arms you never have to explain yourself to a thousand times. I want to be your calm instead of your tiredness, your peace instead of your fear, your tenderness instead of the world's harshness.</p>
+            <p>I imagine, my angel, who we'll be years from now, telling our children about our first days, about the first time you called me Hamoudi, about the nights we gave up sleep just to keep talking. I imagine us laughing at the things we used to overthink, looking back and saying: look how we began, and look how much this love has grown with us.</p>
+            <p>And if time took me back to the first day I talked to you, knowing everything I know about you today… I swear I would choose to meet you all over again. And I would choose you every single time, out of everyone, in every life.</p>
+            <p>However much I write, I feel there's still more inside me than I managed to say, feelings too big for any letter to hold. Because you're simply not like anyone else… you're the one my heart chose out of everyone.</p>
+            <p>Thank you for coming into this world, thank you for coming into my life, and thank you for letting me know you and love you.</p>
+            <p class="prayer">May God keep us together in goodness, my angel, write us the most beautiful days, a great share of joy, and enough peace to rest our hearts. May He help us protect this love and let it grow, keep affection, mercy and honesty between us however the days change, and complete our story the right way.</p>
+            <p class="closing">Happy birthday to the most beautiful thing I've known, the gentlest feeling I've felt, the closest to ever live in my heart, the most precious to pass through my days.<br>Happy birthday, my angel, my love, my one and only exception.<br>Every year I'll love you more, know you more, and thank God I found you… thank God that this heart, which never believed in any of this, found in you its beautiful exception.</p>
+            <p class="sign">I love you, my angel, I love you, my eyes,<br>with a love bigger than my power to describe it, deeper than any letter could hold 💜<br><span>— Hamoudi</span></p>
+          </div>
+        </article>
+        <button class="next" data-next data-en="✦">✦</button>
+      </div>
+    </section>
+
+    <!-- ============ 8 · النهاية ============ -->
+    <section class="stage" data-stage="8">
+      <div class="stage-inner center finale">
+        <h2 class="finale-title" data-en="I love you, my angel">أحبك يا ملاكي</h2>
+        <p class="sub" data-en="And this is only the beginning.">وهذي بس البداية.</p>
+        <button class="replay" id="replay" data-en="↺ From the start">↺ من البداية</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- نقاط التقدم -->
+  <nav class="dots" id="dots" aria-label="المراحل"></nav>
+
+  <audio id="song" src="assets/song.mp3" loop preload="auto"></audio>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
