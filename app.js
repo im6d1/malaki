@@ -378,6 +378,8 @@
       $(".name", b).textContent = T(l.ar, l.en);
       $(".love-back", b).textContent = T(l.bar, l.ben);
       b.addEventListener("click", () => {
+        gsap.killTweensOf(b);
+        gsap.set(b, { clearProps: "transform,opacity" });
         b.classList.toggle("flipped");
         if (!flipped.has(k)) {
           flipped.add(k);
@@ -389,7 +391,7 @@
     });
   }
   renderLoves();
-  enter[3] = () => gsap.from(".love", { opacity: 0, y: 30, rotateX: -30, stagger: 0.07, duration: 0.8, ease: "power3.out", delay: 0.6 });
+  enter[3] = () => gsap.from(".love", { opacity: 0, y: 30, rotateX: -30, stagger: 0.07, duration: 0.8, ease: "power3.out", delay: 0.6, clearProps: "transform,opacity" });
 
   // ---- 4 · الشطرنج: كش ملك في نقلة ----
   const files = "abcdefgh";
